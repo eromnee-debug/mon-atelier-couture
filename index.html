@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1E5F74">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Mon Atelier Couture — Carnet & stock de création">
+  <title>Mon Atelier Couture</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- ==================== ÉCRAN D'ACCUEIL ==================== -->
+    <section id="view-home" class="view active" aria-labelledby="home-title">
+      <header class="home-header">
+        <div class="brand-badge">Lot 1 · Local</div>
+        <h1 id="home-title">MON ATELIER COUTURE</h1>
+        <p class="subtitle">Carnet &amp; stock de création</p>
+      </header>
+
+      <main class="home-content">
+        <div class="modules-grid">
+          <button type="button" class="module-card module-active" id="btn-open-tissutheque">
+            <div class="module-icon module-icon-primary" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h16M4 12h16M4 18h10"/>
+                <circle cx="19" cy="18" r="2"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>TISSUTHÈQUE</h2>
+              <p class="module-status-active" id="home-tissu-count">Gérer mon stock de tissus</p>
+            </div>
+            <span class="module-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="module-card module-locked" data-lot="Disponible au Lot 3">
+            <div class="module-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>PATRONTHÈQUE</h2>
+              <span class="lot-pill">Disponible au Lot 3</span>
+            </div>
+          </button>
+
+          <button type="button" class="module-card module-locked" data-lot="Disponible au Lot 3">
+            <div class="module-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1z"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>STUDIO LOOKS &amp; IA</h2>
+              <span class="lot-pill">Disponible au Lot 3</span>
+            </div>
+          </button>
+
+          <button type="button" class="module-card module-locked" data-lot="Disponible au Lot 4">
+            <div class="module-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>CAHIER DE PROJETS</h2>
+              <span class="lot-pill">Disponible au Lot 4</span>
+            </div>
+          </button>
+
+          <button type="button" class="module-card module-locked" data-lot="Disponible au Lot 4">
+            <div class="module-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="23 7 16 12 23 17 23 7"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>STUDIO CRÉATIF (RUSHS)</h2>
+              <span class="lot-pill">Disponible au Lot 4</span>
+            </div>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== TISSUTHÈQUE : LISTE ==================== -->
+    <section id="view-list" class="view" aria-labelledby="list-title" hidden>
+      <header class="top-bar">
+        <button type="button" class="btn-back" id="btn-list-home" aria-label="Retour à l'accueil">
+          <span>‹</span> Accueil
+        </button>
+        <h1 id="list-title">Tissuthèque</h1>
+        <div class="top-bar-spacer"></div>
+      </header>
+
+      <nav class="filter-bar" aria-label="Filtrer par matière">
+        <button type="button" class="filter-chip active" data-filter="Tout">Tout</button>
+        <button type="button" class="filter-chip" data-filter="Coton">Coton</button>
+        <button type="button" class="filter-chip" data-filter="Lin">Lin</button>
+        <button type="button" class="filter-chip" data-filter="Viscose">Viscose</button>
+        <button type="button" class="filter-chip" data-filter="Maille">Maille</button>
+        <button type="button" class="filter-chip" data-filter="Autre">Autre</button>
+      </nav>
+
+      <main class="list-content">
+        <div id="fabric-list" class="fabric-list"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-title">Aucun tissu dans cette catégorie</p>
+          <p class="empty-sub">Appuyez sur <strong>+ Tissu</strong> en bas pour ajouter votre premier coupon.</p>
+        </div>
+      </main>
+
+      <!-- Bouton dans la zone du pouce -->
+      <div class="thumb-fab-container">
+        <button type="button" id="btn-add-fabric" class="btn-fab">
+          <span>+ Tissu</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TISSUTHÈQUE : FORMULAIRE ==================== -->
+    <section id="view-form" class="view" aria-labelledby="form-title" hidden>
+      <header class="top-bar">
+        <button type="button" class="btn-back" id="btn-form-cancel">
+          <span>‹</span> Retour
+        </button>
+        <h1 id="form-title">Nouveau tissu</h1>
+        <div class="top-bar-spacer"></div>
+      </header>
+
+      <main class="form-content">
+        <form id="fabric-form" novalidate>
+          <input type="hidden" id="field-id">
+
+          <div class="form-card">
+            <div class="form-group">
+              <label for="field-nom">Nom du tissu <span class="req">*</span></label>
+              <input type="text" id="field-nom" required placeholder="Ex : Double gaze sauge" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label>Matière <span class="req">*</span></label>
+              <div class="matiere-selector" id="matiere-selector" role="radiogroup" aria-label="Matière">
+                <button type="button" class="matiere-option" data-value="Coton">Coton</button>
+                <button type="button" class="matiere-option" data-value="Lin">Lin</button>
+                <button type="button" class="matiere-option" data-value="Viscose">Viscose</button>
+                <button type="button" class="matiere-option" data-value="Maille">Maille</button>
+                <button type="button" class="matiere-option" data-value="Autre">Autre</button>
+              </div>
+              <input type="hidden" id="field-matiere" required>
+            </div>
+
+            <div class="form-group">
+              <label for="field-fournisseur">Fournisseur <span class="req">*</span></label>
+              <input type="text" id="field-fournisseur" required placeholder="Ex : Cousette, Rascol..." autocomplete="off">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="field-metrage" id="label-metrage">Métrage initial (m) <span class="req">*</span></label>
+                <input type="number" id="field-metrage" step="0.01" min="0.01" inputmode="decimal" required placeholder="2.40">
+              </div>
+
+              <div class="form-group">
+                <label for="field-poids">Poids (g/m²)</label>
+                <input type="number" id="field-poids" step="1" min="1" inputmode="numeric" placeholder="Optionnel">
+              </div>
+            </div>
+          </div>
+
+          <!-- Photos -->
+          <div class="form-card">
+            <div class="media-header">
+              <label>Photo(s) du tissu</label>
+              <span class="hint">La 1ʳᵉ sert de photo principale</span>
+            </div>
+
+            <div id="photo-preview-grid" class="photo-preview-grid"></div>
+
+            <div class="media-actions">
+              <label class="btn-media">
+                <span>Appareil photo</span>
+                <input type="file" id="input-photo-camera" accept="image/*" capture="environment" hidden>
+              </label>
+              <label class="btn-media">
+                <span>Galerie</span>
+                <input type="file" id="input-photo-gallery" accept="image/*" multiple hidden>
+              </label>
+            </div>
+          </div>
+
+          <!-- Vidéo de drapé -->
+          <div class="form-card">
+            <div class="media-header">
+              <label>Courte vidéo de drapé</label>
+              <span class="hint">Pour voir le tombé du tissu</span>
+            </div>
+
+            <div id="video-preview-box" class="video-preview-box" hidden>
+              <video id="form-video-player" controls playsinline preload="metadata"></video>
+              <button type="button" id="btn-remove-video" class="btn-remove-media">Supprimer la vidéo</button>
+            </div>
+
+            <div class="media-actions">
+              <label class="btn-media">
+                <span>Filmer le drapé</span>
+                <input type="file" id="input-video-camera" accept="video/*" capture="environment" hidden>
+              </label>
+              <label class="btn-media">
+                <span>Vidéo galerie</span>
+                <input type="file" id="input-video-gallery" accept="video/*" hidden>
+              </label>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <div class="bottom-action-bar">
+        <button type="button" id="btn-form-cancel-bottom" class="btn-secondary">Annuler</button>
+        <button type="submit" form="fabric-form" id="btn-form-submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </section>
+
+    <!-- ==================== TISSUTHÈQUE : FICHE DÉTAIL ==================== -->
+    <section id="view-detail" class="view" aria-labelledby="detail-title" hidden>
+      <header class="top-bar">
+        <button type="button" class="btn-back" id="btn-detail-back">
+          <span>‹</span> Tissuthèque
+        </button>
+        <h1 id="detail-title">Fiche tissu</h1>
+        <div class="top-bar-spacer"></div>
+      </header>
+
+      <main class="detail-content">
+        <div class="detail-gallery-card">
+          <div id="detail-main-photo" class="detail-main-photo"></div>
+          <div id="detail-thumbs" class="detail-thumbs" hidden></div>
+        </div>
+
+        <div class="detail-info-card">
+          <div class="detail-title-row">
+            <h2 id="detail-nom"></h2>
+            <span id="detail-matiere" class="badge-matiere"></span>
+          </div>
+
+          <div class="detail-metrage-box">
+            <span class="detail-metrage-label">Métrage non coupé</span>
+            <strong id="detail-metrage" class="detail-metrage-value"></strong>
+          </div>
+
+          <dl class="detail-specs">
+            <div class="spec-row">
+              <dt>Fournisseur</dt>
+              <dd id="detail-fournisseur"></dd>
+            </div>
+            <div class="spec-row">
+              <dt>Poids</dt>
+              <dd id="detail-poids"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="detail-video-card" class="detail-video-card" hidden>
+          <h3>Vidéo de drapé</h3>
+          <video id="detail-video-player" controls playsinline preload="metadata"></video>
+        </div>
+      </main>
+
+      <div class="bottom-action-bar">
+        <button type="button" id="btn-detail-delete" class="btn-danger-outline">Supprimer</button>
+        <button type="button" id="btn-detail-edit" class="btn-primary">Modifier</button>
+      </div>
+    </section>
+
+    <!-- Modal de confirmation suppression -->
+    <div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-sheet">
+        <h3 id="modal-title">Supprimer ce tissu ?</h3>
+        <p id="modal-desc">La fiche, ses photos et sa vidéo de drapé seront définitivement supprimées de votre téléphone.</p>
+        <div class="modal-actions">
+          <button type="button" id="btn-modal-cancel" class="btn-secondary">Annuler</button>
+          <button type="button" id="btn-modal-confirm" class="btn-danger">Supprimer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
