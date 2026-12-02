@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1E5F74">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Mon Atelier Couture</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css?v=3">
+</head>
+<body>
+  <script>
+    window.onerror = function(msg, src, line) {
+      alert('Erreur JS (ligne ' + line + ') : ' + msg);
+    };
+  </script>
+
+  <div id="app" class="app-shell">
+
+    <!-- ACCUEIL -->
+    <section id="view-home" class="view active">
+      <header class="home-header">
+        <div class="brand-badge">Lot 3 · Local</div>
+        <h1>MON ATELIER COUTURE</h1>
+        <p class="subtitle">Carnet &amp; stock de création</p>
+      </header>
+      <main class="home-content">
+        <div class="modules-grid">
+          <button type="button" class="module-card module-active" onclick="ouvrirTissutheque()">
+            <div class="module-icon module-icon-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>TISSUTHÈQUE</h2>
+              <p class="module-status-active" id="home-tissu-count">Tissus &amp; Mercerie</p>
+            </div>
+            <span class="module-arrow">›</span>
+          </button>
+
+          <button type="button" class="module-card module-active" onclick="ouvrirInventaire('view-home')">
+            <div class="module-icon module-icon-sage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>INVENTAIRE</h2>
+              <p class="module-status-sage">Vérifier et recaler mes métrages</p>
+            </div>
+            <span class="module-arrow" style="color:var(--sage)">›</span>
+          </button>
+
+          <button type="button" class="module-card module-active" onclick="ouvrirPatrontheque()">
+            <div class="module-icon module-icon-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>PATRONTHÈQUE</h2>
+              <p class="module-status-active" id="home-patron-count">Gérer mes patrons</p>
+            </div>
+            <span class="module-arrow">›</span>
+          </button>
+
+          <button type="button" class="module-card module-active" onclick="ouvrirStudioLooks()">
+            <div class="module-icon module-icon-terra">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1z"/>
+              </svg>
+            </div>
+            <div class="module-body">
+              <h2>STUDIO LOOKS &amp; IA</h2>
+              <p class="module-status-terra" id="home-studio-count">Silhouettes &amp; Cahier de tendances</p>
+            </div>
+            <span class="module-arrow" style="color:var(--terracotta)">›</span>
+          </button>
+
+          <button type="button" class="module-card module-locked" onclick="showToast('Disponible au Lot 4')">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </div>
+            <div class="module-body"><h2>CAHIER DE PROJETS</h2><span class="lot-pill">Disponible au Lot 4</span></div>
+          </button>
+
+          <button type="button" class="module-card module-locked" onclick="showToast('Disponible au Lot 4')">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+              </svg>
+            </div>
+            <div class="module-body"><h2>STUDIO CRÉATIF (RUSHS)</h2><span class="lot-pill">Disponible au Lot 4</span></div>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- TISSUTHÈQUE -->
+    <section id="view-list" class="view">
+      <header class="top-bar">
+        <button type="button" class="btn-back" onclick="showView('view-home')">&lt; Retour</button>
+        <h1>Tissuthèque</h1>
+        <button type="button" class="btn-top-action" onclick="ouvrirInventaire('view-list')">Inventaire</button>
+      </header>
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" id="tab-tissus" onclick="switchTissuthequeTab('tissus')">Tissus</button>
+        <button type="button" class="tab-btn" id="tab-mercerie" onclick="switchTissuthequeTab('mercerie')">Mercerie</button>
+      </div>
+      <nav class="filter-bar" id="tissus-filter-bar">
+        <button type="button" class="filter-chip active" data-filter="Tout" onclick="setActiveFilter('Tout')">Tout</button>
+        <button type="button" class="filter-chip" data-filter="Coton" onclick="setActiveFilter('Coton')">Coton</button>
+        <button type="button" class="filter-chip" data-filter="Lin" onclick="setActiveFilter('Lin')">Lin</button>
+        <button type="button" class="filter-chip" data-filter="Viscose" onclick="setActiveFilter('Viscose')">Viscose</button>
+        <button type="button" class="filter-chip" data-filter="Maille" onclick="setActiveFilter('Maille')">Maille</button>
+        <button type="button" class="filter-chip" data-filter="Autre" onclick="setActiveFilter('Autre')">Autre</button>
+      </nav>
+      <main class="list-content">
+        <div id="fabric-list" class="fabric-list"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-title" id="empty-title"></p>
+          <p class="empty-sub" id="empty-sub"></p>
+        </div>
+      </main>
+      <div class="thumb-fab-container">
+        <button type="button" class="btn-fab" id="btn-fab-main" onclick="handleMainFabClick()">+ Tissu</button>
+      </div>
+    </section>
+
+    <!-- FORMULAIRE TISSU -->
+    <section id="view-form" class="view">
+      <header class="top-bar">
+        <button type="button" class="btn-back" onclick="cancelForm()">&lt; Retour</button>
+        <h1 id="form-title">Nouveau tissu</h1>
+        <div class="top-bar-spacer"></div>
+      </header>
+      <main class="form-content">
+        <form id="fabric-form" novalidate onsubmit="handleFormSubmit(event)">
+          <input type="hidden" id="field-id">
+          <div class="form-card">
+            <div class="form-group">
+              <label for="field-nom">Nom du tissu <span class="req">*</span></label>
+              <input type="text" id="field-nom" required placeholder="Ex : Double gaze sauge" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label>Matière <span class="req">*</span></label>
+              <div class="matiere-selector">
+                <button type="button" class="matiere-option" data-value="Coton" onclick="selectMatiere('Coton')">Coton</button>
+                <button type="button" class="matiere-option" data-value="Lin" onclick="selectMatiere('Lin')">Lin</button>
+                <button type="button" class="matiere-option" data-value="Viscose" onclick="selectMatiere('Viscose')">Viscose</button>
+                <button type="button" class="matiere-option" data-value="Maille" onclick="selectMatiere('Maille')">Maille</button>
+                <button type="button" class="matiere-option" data-value="Autre" onclick="selectMatiere('Autre')">Autre</button>
+              </div>
+              <input type="hidden" id="field-matiere" required>
+            </div>
+            <div class="form-group">
+              <label for="field-fournisseur">Fournisseur <span class="req">*</span></label>
+              <input type="text" id="field-fournisseur" required placeholder="Ex : Cousette, Rascol..." autocomplete="off">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="field-metrage" id="label-metrage">Métrage initial (m) <span class="req">*</span></label>
+                <input type="number" id="field-metrage" step="0.01" min="0" inputmode="decimal" required placeholder="2.40">
+              </div>
+              <div class="form-group">
+                <label for="field-poids">Poids (g/m²)</label>
+                <input type="number" id="field-poids" step="1" min="1" inputmode="numeric" placeholder="Optionnel">
+              </div>
+            </div>
+          </div>
+          <div class="form-card">
+            <div class="media-header"><label style="margin:0">Photo(s) du tissu</label><span class="hint">La 1ʳᵉ est principale</span></div>
+            <div id="photo-preview-grid" class="photo-preview-grid"></div>
+            <div class="media-actions">
+              <label class="btn-media">Appareil photo<input type="file" accept="image/*" capture="environment" hidden onchange="handlePhotosSelected(event)"></label>
+              <label class="btn-media">Galerie<input type="file" accept="image/*" multiple hidden onchange="handlePhotosSelected(event)"></label>
+            </div>
+          </div>
+          <div class="form-card">
+            <div class="media-header"><label style="margin:0">Courte vidéo de drapé</label><span class="hint">Optionnel</span></div>
+            <div id="video-preview-box" style="margin-bottom:12px" hidden>
+              <video id="form-video-player" controls playsinline preload="metadata"></video>
+              <button type="button" class="btn-remove-media" onclick="removeFormVideo()">Supprimer la vidéo</button>
+            </div>
+            <div class="media-actions">
+              <label class="btn-media">Filmer le drapé<input type="file" accept="video/*" capture="environment" hidden onchange="handleVideoSelected(event)"></label>
+              <label class="btn-media">Vidéo galerie<input type="file" accept="video/*" hidden onchange="handleVideoSelected(event)"></label>
+            </div>
+          </div>
+        </form>
+      </main>
+      <div class="bottom-action-bar">
+        <button type="button" class="btn-secondary" onclick="cancelForm()">Annuler</button>
+        <button type="submit" form="fabric-form" id="btn-form-submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </section>
+
+    <!-- DÉTAIL TISSU -->
+    <section id="view-detail" class="view">
+      <header class="top-bar">
+        <button type="button" class="btn-back" onclick="closeDetail()">&lt; Retour</button>
+        <h1>Fiche tissu</h1><div class="top-bar-spacer"></div>
+      </header>
+      <main class="detail-content">
+        <div class="detail-card" style="padding:10px">
+          <div id="detail-main-photo" class="detail-main-photo"></div>
+          <div id="detail-thumbs" class="detail-thumbs" hidden></div>
+        </div>
+        <div class="detail-card">
+          <div class="detail-title-row"><h2 id="detail-nom"></h2><span id="detail-matiere" class="badge-matiere"></span></div>
+          <div class="detail-metrage-box">
+            <div><span class="label-non-coupe">Métrage réellement non coupé</span><span id="detail-reserved-badge" class="badge-reserved" style="margin-top:4px" hidden></span></div>
+            <strong id="detail-metrage" class="detail-metrage-value"></strong>
+          </div>
+          <dl style="margin:0">
+            <div class="spec-row"><dt>Fournisseur</dt><dd id="detail-fournisseur"></dd></div>
+            <div class="spec-row"><dt>Poids</dt><dd id="detail-poids"></dd></div>
+            <div class="spec-row"><dt>Moyenne d'utilisation / projet</dt><dd id="detail-avg-usage"></dd></div>
+            <div class="spec-row" id="detail-inv-row" hidden><dt>Dernier inventaire</dt><dd id="detail-inv-date"></dd></div>
+          </dl>
+        </div>
+        <div class="detail-card">
+          <div class="section-head-row">
+            <h3>Allocations &amp; Coupes</h3>
+            <button type="button" class="btn-small-primary" onclick="openReserveModal()">+ Réserver pour un projet</button>
+          </div>
+          <div id="alloc-list" class="alloc-list"></div>
+          <p id="alloc-empty" class="empty-inline" hidden>Aucune réservation ni coupe enregistrée.</p>
+        </div>
+        <div id="detail-video-card" class="detail-card" hidden>
+          <h3 style="margin:0 0 10px;font-size:1rem">Vidéo de drapé</h3>
+          <video id="detail-video-player" controls playsinline preload="metadata"></video>
+        </div>
+      </main>
+      <div class="bottom-action-bar">
+        <button type="button" class="btn-danger-outline" onclick="askDelete('tissu')">Supprimer</button>
+        <button type="button" class="btn-primary" onclick="editCurrentFabric()">Modifier</button>
+      </div>
+    </section>
+
+    <!-- INVENTAIRE -->
+    <section id="view-inventory" class="view">
+      <header class="top-bar">
+        <button type="button" class="btn-back" onclick="closeInventory()">&lt; Retour</button>
+        <h1>Inventaire</h1><div class="top-bar-spacer"></div>
+      </header>
+      <main class="list-content" style="padding-top:12px">
+        <p class="intro-note">Saisissez le métrage réellement mesuré sur votre coupon puis validez le recalage.</p>
+        <div id="inventory-list"></div>
+        <div id="inventory-empty" class="empty-state" hidden>
+          <p class="empty-title">Aucun tissu à inventorier</p>
+          <p class="empty-sub">Ajoutez d'abord des tissus dans la Tissuthèque.</p>
+        </div>
+      </main>
+    </section>
+
+    <!-- MERCERIE -->
+    <section id="view-mercerie-form" class="view">
+      <header class="top-bar">
+        <button type="button" class="btn-back" onclick="cancelMercerieForm()">&lt; Retour</button>
+        <h1 id="mform-title">Nouvelle mercerie</h1><div class="top-bar-spacer"></div>
+      </header>
+      <main class="form-content">
+        <form id="mercerie-form" novalidate onsubmit="handleMercerieSubmit(event)">
+          <input type="hidden" id="mfield-id">
+          <div class="form-card">
+            <div class="form-group">
+              <label>Type d'article <span class="req">*</span></label>
+              <div class="matiere-selector">
+                <button type="button" class="matiere-option mtype-opt" data-value="Boutons" onclick="selectMercerieType('Boutons')">Boutons</button>
+                <button type="button" class="matiere-option mtype-opt" data-value="Biais" onclick="selectMercerieType('Biais')">Biais</button>
+                <button type="button" class="matiere-option mtype-opt" data-value="Zip" onclick="selectMercerieType('Zip')">Zip</button>
+                <button type="button" class="matiere-option mtype-opt" data-value="Passepoil" onclick="selectMercerieType('Passepoil')">Passepoil</button>
+                <button type="button" class="matiere-option mtype-opt" data-value="Élastique" onclick="selectMercerieType('Élastique')">Élastique</button>
+                <button type="button" class="matiere-option mtype-opt" data-value="Autre" onclick="selectMercerieType('Autre')">Autre</button>
+              </div>
+              <input type="hidden" id="mfield-type" required>
+            </div>
+            <div class="form-group"><label for="mfield-nom">Nom / Précision (optionnel)</label><input type="text" id="mfield-nom" placeholder="Ex : Zip invisible 22 cm" autocomplete="off"></div>
+            <div class="form-group"><label for="mfield-couleur">Couleur / Détail <span class="req">*</span></label><input type="text" id="mfield-couleur" required placeholder="Ex : Écru nacre 15 mm" autocomplete="off"></div>
+            <div class="form-row">
+              <div class="form-group"><label for="mfield-qty">Quantité restante <span class="req">*</span></label><input type="number" id="mfield-qty" step="0.01" min="0" inputmode="decimal" required placeholder="12"></div>
+              <div class="form-group">
+                <label>Unité <span class="req">*</span></label>
+                <div class="matiere-selector">
+                  <button type="button" class="matiere-option munit-opt" data-value="pièces" onclick="selectMercerieUnit('pièces')">pièces</button>
+                  <button type="button" class="matiere-option munit-opt" data-value="mètres" onclick="selectMercerieUnit('mètres')">mètres</button>
+                </div>
+                <input type="hidden" id="mfield-unit" required>
+              </div>
+            </div>
+            <div class="form-group"><label for="mfield-note">Projet d'origine / Note</label><textarea id="mfield-note" placeholder="Optionnel"></textarea></div>
+          </div>
+          <div class="form-card">
+            <div class="media-header"><label style="margin:0">Photo</label><span class="hint">Optionnel</span></div>
+            <div id="mphoto-preview" class="photo-preview-grid"></div>
+            <div class="media-actions">
+              <label class="btn-media">Appareil photo<input type="file" accept="image/*" capture="environment" hidden onchange="handleMerceriePhotoSelected(event)"></label>
+              <label class="btn-media">Galerie<input type="file" accept="image/*" hidden onchange="handleMerceriePhotoSelected(event)"></label>
+            </div>
+          </div>
+        </form>
+      </main>
+      <div class="bottom-action-bar">
+        <button type="button" class="btn-secondary" onclick="cancelMercerieForm()">Annuler</button>
+        <button type="submit" form="mercerie-form" id="btn-mform-submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </section>
+
+    <section id="view-mercerie-detail" class="view">
+      <header class="top-bar"><button type="button" class="btn-back" onclick="showView('view-list')">&lt; Retour</button><h1>Fiche mercerie</h1><div class="top-bar-spacer"></div></header>
+      <main class="detail-content">
+        <div class="detail-card" style="padding:10px"><div id="mdetail-photo" class="detail-main-photo"></div></div>
+        <div class="detail-card">
+          <div class="detail-title-row"><h2 id="mdetail-nom"></h2><span id="mdetail-type" class="badge-matiere"></span></div>
+          <div class="detail-metrage-box"><span class="label-non-coupe">Quantité restante</span><strong id="mdetail-qty" class="detail-metrage-value"></strong></div>
+          <dl style="margin:0"><div class="spec-row"><dt>Couleur / Détail</dt><dd id="mdetail-couleur"></dd></div><div class="spec-row"><dt>Projet / Note</dt><dd id="mdetail-note"></dd></div></dl>
+        </div>
+      </main>
+      <div class="bottom-action-bar"><button type="button" class="btn-danger-outline" onclick="askDelete('mercerie')">Supprimer</button><button type="button" class="btn-primary" onclick="editCurrentMercerie()">Modifier</button></div>
+    </section>
+
+    <!-- PATRONTHÈQUE -->
+    <section id="view-patrons" class="view">
+      <header class="top-bar"><button type="button" class="btn-back" onclick="showView('view-home')">&lt; Retour</button><h1>Patronthèque</h1><div class="top-bar-spacer"></div></header>
+      <nav class="filter-bar" id="patron-filter-bar">
+        <button type="button" class="filter-chip active" data-pfilter="Tous" onclick="setPatronFilter('Tous')">Tous</button>
+        <button type="button" class="filter-chip" data-pfilter="Robes" onclick="setPatronFilter('Robes')">Robes</button>
+        <button type="button" class="filter-chip" data-pfilter="Hauts" onclick="setPatronFilter('Hauts')">Hauts</button>
+        <button type="button" class="filter-chip" data-pfilter="Jupes" onclick="setPatronFilter('Jupes')">Jupes</button>
+        <button type="button" class="filter-chip" data-pfilter="Pantalons" onclick="setPatronFilter('Pantalons')">Pantalons</button>
+        <button type="button" class="filter-chip" data-pfilter="Vestes/Manteaux" onclick="setPatronFilter('Vestes/Manteaux')">Vestes/Manteaux</button>
+        <button type="button" class="filter-chip" data-pfilter="Accessoires" onclick="setPatronFilter('Accessoires')">Accessoires</button>
+      </nav>
+      <main class="list-content">
+        <div id="patron-list" class="fabric-list"></div>
+        <div id="patron-empty" class="empty-state" hidden><p class="empty-title">Aucun patron dans cette catégorie</p><p class="empty-sub">Appuyez sur <strong>+ Nouveau patron</strong> en bas.</p></div>
+      </main>
+      <div class="thumb-fab-container"><button type="button" class="btn-fab" onclick="openPatronForm(null)">+ Nouveau patron</button></div>
+    </section>
+
+    <section id="view-patron-form" class="view">
+      <header class="top-bar"><button type="button" class="btn-back" onclick="cancelPatronForm()">&lt; Retour</button><h1 id="pform-title">Nouveau patron</h1><div class="top-bar-spacer"></div></header>
+      <main class="form-content">
+        <form id="patron-form" novalidate onsubmit="handlePatronSubmit(event)">
+          <input type="hidden" id="pfield-id">
+          <div class="form-card">
+            <div class="form-group"><label for="pfield-nom">Nom du patron <span class="req">*</span></label><input type="text" id="pfield-nom" required placeholder="Ex : Robe Magnolia" autocomplete="off"></div>
+            <div class="form-group"><label for="pfield-marque">Marque / Créateur <span class="req">*</span></label><input type="text" id="pfield-marque" required placeholder="Ex : Deer &amp; Doe..." autocomplete="off"></div>
+            <div class="form-group">
+              <label>Catégorie <span class="req">*</span></label>
+              <div class="matiere-selector">
+                <button type="button" class="matiere-option pcat-opt" data-value="Robes" onclick="selectPatronCat('Robes')">Robes</button>
+                <button type="button" class="matiere-option pcat-opt" data-value="Hauts" onclick="selectPatronCat('Hauts')">Hauts</button>
+                <button type="button" class="matiere-option pcat-opt" data-value="Jupes" onclick="selectPatronCat('Jupes')">Jupes</button>
+                <button type="button" class="matiere-option pcat-opt" data-value="Pantalons" onclick="selectPatronCat('Pantalons')">Pantalons</button>
+                <button type="button" class="matiere-option pcat-opt" data-value="Vestes/Manteaux" onclick="selectPatronCat('Vestes/Manteaux')">Vestes/Manteaux</button>
+                <button type="button" class="matiere-option pcat-opt" data-value="Accessoires" onclick="selectPatronCat('Accessoires')">Accessoires</button>
+              </div>
+              <input type="hidden" id="pfield-cat" required>
+            </div>
+            <div class="form-group">
+              <label>Format</label>
+              <div class="matiere-selector">
+                <button type="button" class="matiere-option pfmt-opt" data-value="PDF" onclick="selectPatronFmt('PDF')">PDF</button>
+                <button type="button" class="matiere-option pfmt-opt" data-value="Pochette" onclick="selectPatronFmt('Pochette')">Pochette</button>
+                <button type="button" class="matiere-option pfmt-opt" data-value="Magazine" onclick="selectPatronFmt('Magazine')">Magazine</button>
+                <button type="button" class="matiere-option pfmt-opt" data-value="Autre" onclick="selectPatronFmt('Autre')">Autre</button>
+              </div>
+              <input type="hidden" id="pfield-fmt">
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="pfield-metrage">Métrage indicatif (m)</label><input type="number" id="pfield-metrage" step="0.01" min="0" inputmode="decimal" placeholder="2.20"></div>
+              <div class="form-group"><label for="pfield-matieres">Matières recommandées</label><input type="text" id="pfield-matieres" placeholder="Lin, viscose..."></div>
+            </div>
+            <div class="form-group"><label for="pfield-notes">Notes</label><textarea id="pfield-notes" placeholder="Optionnel"></textarea></div>
+          </div>
+          <div class="form-card">
+            <div class="media-header"><label style="margin:0">Photo / visuel</label><span class="hint">Optionnel</span></div>
+            <div id="pphoto-preview" class="photo-preview-grid"></div>
+            <div class="media-actions">
+              <label class="btn-media">Appareil photo<input type="file" accept="image/*" capture="environment" hidden onchange="handlePatronPhotoSelected(event)"></label>
+              <label class="btn-media">Galerie<input type="file" accept="image/*" hidden onchange="handlePatronPhotoSelected(event)"></label>
+            </div>
+          </div>
+        </form>
+      </main>
+      <div class="bottom-action-bar"><button type="button" class="btn-secondary" onclick="cancelPatronForm()">Annuler</button><button type="submit" form="patron-form" id="btn-pform-submit" class="btn-primary">Enregistrer</button></div>
+    </section>
+
+    <section id="view-patron-detail" class="view">
+      <header class="top-bar"><button type="button" class="btn-back" onclick="showView('view-patrons')">&lt; Retour</button><h1>Fiche patron</h1><div class="top-bar-spacer"></div></header>
+      <main class="detail-content">
+        <div class="detail-card" style="padding:10px"><div id="pdetail-photo" class="detail-main-photo"></div></div>
+        <div class="detail-card">
+          <div class="detail-title-row"><h2 id="pdetail-nom"></h2><div class="badges-wrap"><span id="pdetail-cat" class="badge-matiere"></span><span id="pdetail-fmt" class="badge-format"></span></div></div>
+          <div class="detail-metrage-box" id="pdetail-metrage-box"><span class="label-non-coupe">Métrage indicatif</span><strong id="pdetail-metrage" class="detail-metrage-value"></strong></div>
+          <dl style="margin:0"><div class="spec-row"><dt>Marque / Créateur</dt><dd id="pdetail-marque"></dd></div><div class="spec-row"><dt>Matières</dt><dd id="pdetail-matieres"></dd></div><div class="spec-row"><dt>Notes</dt><dd id="pdetail-notes"></dd></div></dl>
+        </div>
+      </main>
+      <div class="bottom-action-bar"><button type="button" class="btn-danger-outline" onclick="askDelete('patron')">Supprimer</button><button type="button" class="btn-primary" onclick="editCurrentPatron()">Modifier</button></div>
+    </section>
+
+    <!-- STUDIO LOOKS & IA -->
+    <section id="view-studio-looks" class="view">
+      <header class="top-bar"><button type="button" class="btn-back" onclick="showView('view-home')">&lt; Retour</button><h1>Studio Looks &amp; IA</h1><div class="top-bar-spacer"></div></header>
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" id="tab-studio-gen" onclick="switchStudioTab('gen')">Créateur de prompt</button>
+        <button type="button" class="tab-btn" id="tab-studio-cahier" onclick="switchStudioTab('cahier')">Cahier de tendances</button>
+      </div>
+      <main class="form-content" id="studio-gen-panel" style="padding-bottom:32px">
+        <div class="form-card">
+          <div class="media-header"><label style="margin:0">Sources de l'atelier (optionnel)</label><span class="hint">Multi-sélection</span></div>
+          <label class="sub-label">Tissus de la Tissuthèque</label><div id="studio-fabrics-list" class="source-list"></div>
+          <label class="sub-label" style="margin-top:14px">Patrons de la Patronthèque</label><div id="studio-patrons-list" class="source-list"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="studio-saison">Saison</label>
+              <select id="studio-saison"><option value="Printemps">Printemps</option><option value="Été">Été</option><option value="Automne">Automne</option><option value="Hiver">Hiver</option><option value="Mi-saison">Mi-saison</option></select>
+            </div>
+            <div class="form-group">
+              <label for="studio-style">Style</label>
+              <select id="studio-style"><option value="Casual">Casual</option><option value="Chic">Chic</option><option value="Bohème">Bohème</option><option value="Rétro">Rétro</option><option value="Structuré / Tailoring">Structuré / Tailoring</option><option value="Minimaliste">Minimaliste</option><option value="Créatif">Créatif</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label for="studio-inspiration">Tendance / Inspiration</label><textarea id="studio-inspiration" placeholder="Ex : film, livre, époque, défilé, ambiance..."></textarea></div>
+          <div class="form-group">
+            <div class="media-header"><label style="margin:0">Photo vitrine / inspiration</label><span class="hint">Optionnel</span></div>
+            <div id="studio-photo-preview" class="photo-preview-grid"></div>
+            <div class="media-actions">
+              <label class="btn-media">Appareil photo<input type="file" accept="image/*" capture="environment" hidden onchange="handleStudioPhotoSelected(event)"></label>
+              <label class="btn-media">Importer photo<input type="file" accept="image/*" hidden onchange="handleStudioPhotoSelected(event)"></label>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" style="width:100%;margin-top:14px" onclick="generateLookPrompt()">Générer le prompt (~10 silhouettes)</button>
+        </div>
+        <div class="form-card" id="studio-result-card" hidden>
+          <label for="studio-prompt-output">Prompt prêt à copier</label>
+          <textarea id="studio-prompt-output" class="prompt-output"></textarea>
+          <div class="modal-actions" style="margin-top:12px">
+            <button type="button" class="btn-outline-primary" onclick="copyCurrentPrompt()">Copier le prompt</button>
+            <button type="button" class="btn-terra" onclick="saveToTrendsBook()">Enregistrer au Cahier</button>
+          </div>
+        </div>
+      </main>
+      <main class="list-content" id="studio-cahier-panel" style="padding-top:10px;padding-bottom:32px" hidden>
+        <div id="trends-list"></div>
+        <div id="trends-empty" class="empty-state" hidden><p class="empty-title">Cahier de tendances vide</p><p class="empty-sub">Générez un prompt et enregistrez-le ici.</p></div>
+      </main>
+    </section>
+
+    <!-- MODALS -->
+    <div id="modal-reserve" class="modal-backdrop" hidden><div class="modal-sheet"><h3 style="margin:0 0 12px">Réserver pour un projet</h3><div class="form-group"><label for="res-project">Libellé du projet <span class="req">*</span></label><input type="text" id="res-project" placeholder="Ex : Robe chemise été" autocomplete="off"></div><div class="form-group"><label for="res-meters">Métrage prévu (m) <span class="req">*</span></label><input type="number" id="res-meters" step="0.01" min="0.01" inputmode="decimal" placeholder="1.80"></div><div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeReserveModal()">Annuler</button><button type="button" class="btn-primary" onclick="confirmReserve()">Réserver</button></div></div></div>
+    <div id="modal-cut" class="modal-backdrop" hidden><div class="modal-sheet"><h3 style="margin:0 0 6px">Valider la coupe</h3><p id="cut-project-label" class="modal-sub"></p><div class="form-group"><label for="cut-meters">Métrage réellement coupé (m) <span class="req">*</span></label><input type="number" id="cut-meters" step="0.01" min="0.01" inputmode="decimal"></div><div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeCutModal()">Annuler</button><button type="button" class="btn-sage" onclick="confirmCut()">Valider coupe</button></div></div></div>
+    <div id="confirm-modal" class="modal-backdrop" hidden><div class="modal-sheet"><h3 id="modal-del-title" style="margin:0 0 8px">Supprimer ?</h3><p id="modal-del-desc" class="modal-sub"></p><div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-danger" onclick="confirmDelete()">Supprimer</button></div></div></div>
+    <div id="toast" class="toast" hidden></div>
+  </div>
+
+  <script src="./app.js?v=3"></script>
+  <script src="./lot3.js?v=3"></script>
+</body>
+</html>
