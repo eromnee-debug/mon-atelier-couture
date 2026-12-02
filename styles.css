@@ -108,8 +108,15 @@ button, input {
   border-radius: var(--radius-card);
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   transition: transform 0.12s ease, background-color 0.15s ease;
   box-shadow: var(--shadow-soft);
+}
+
+.module-card > * {
+  pointer-events: none;
 }
 
 .module-card:active {
@@ -208,19 +215,20 @@ button, input {
 .btn-back {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-height: 44px;
   padding: 0 10px 0 4px;
   background: none;
   border: none;
   color: var(--color-primary);
   font-size: 0.98rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .btn-back span {
-  font-size: 1.5rem;
+  font-size: 1.15rem;
   line-height: 1;
 }
 
@@ -253,6 +261,7 @@ button, input {
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
   transition: background-color 0.15s, color 0.15s;
 }
 
@@ -282,9 +291,14 @@ button, input {
   box-shadow: var(--shadow-soft);
   border: 1px solid rgba(36, 41, 46, 0.05);
   cursor: pointer;
+  touch-action: manipulation;
   text-align: left;
   width: 100%;
   transition: transform 0.12s ease;
+}
+
+.fabric-card > * {
+  pointer-events: none;
 }
 
 .fabric-card:active {
@@ -436,6 +450,7 @@ button, input {
   font-weight: 700;
   box-shadow: var(--shadow-fab);
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .btn-fab:active {
@@ -516,6 +531,7 @@ input:focus {
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .matiere-option.selected {
@@ -668,6 +684,7 @@ input:focus {
   font-size: 0.98rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
   border: none;
 }
 
@@ -896,4 +913,4 @@ input:focus {
 
 .toast[hidden] {
   display: none !important;
-  }
+}
