@@ -21,33 +21,51 @@
     maximumFractionDigits: 2
   });
 
-  // ==================== INITIALISATION ====================
-  document.addEventListener('DOMContentLoaded', async () => {
+  // ==================== INITIALISATION SÉCURISÉE ====================
+  async function initApp() {
     registerServiceWorker();
     bindEvents();
 
     try {
-      db = await openDatabase();
+      history.replaceState({ view: 'view-home' }, '');
+    } catch (e) {
+      // Ignore si l'historique est restreint
+    }
+
+    try {
+      await ensureDatabase();
       await refreshFabrics();
     } catch (err) {
       console.error('Erreur IndexedDB:', err);
       showToast('Impossible d’ouvrir le stockage local.');
     }
+  }
 
-    history.replaceState({ view: 'view-home' }, '');
-  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
 
   function registerServiceWorker() {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
-        console.warn('Service Worker non enregistré:', err);
-      });
+    try {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service Worker non enregistré:', err);
+        });
+      }
+    } catch (e) {
+      console.warn('Service Worker indisponible:', e);
     }
   }
 
   // ==================== INDEXEDDB ====================
   function openDatabase() {
     return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('IndexedDB non supporté'));
+        return;
+      }
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = (event) => {
         const database = event.target.result;
@@ -60,9 +78,17 @@
     });
   }
 
-  function dbGetAllFabrics() {
+  async function ensureDatabase() {
+    if (!db) {
+      db = await openDatabase();
+    }
+    return db;
+  }
+
+  async function dbGetAllFabrics() {
+    const database = await ensureDatabase();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_TISSUS, 'readonly');
+      const tx = database.transaction(STORE_TISSUS, 'readonly');
       const store = tx.objectStore(STORE_TISSUS);
       const req = store.getAll();
       req.onsuccess = () => {
@@ -74,9 +100,10 @@
     });
   }
 
-  function dbSaveFabric(fabric) {
+  async function dbSaveFabric(fabric) {
+    const database = await ensureDatabase();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_TISSUS, 'readwrite');
+      const tx = database.transaction(STORE_TISSUS, 'readwrite');
       const store = tx.objectStore(STORE_TISSUS);
       const req = store.put(fabric);
       req.onsuccess = () => resolve();
@@ -84,9 +111,10 @@
     });
   }
 
-  function dbDeleteFabric(id) {
+  async function dbDeleteFabric(id) {
+    const database = await ensureDatabase();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_TISSUS, 'readwrite');
+      const tx = database.transaction(STORE_TISSUS, 'readwrite');
       const store = tx.objectStore(STORE_TISSUS);
       const req = store.delete(id);
       req.onsuccess = () => resolve();
@@ -117,7 +145,11 @@
   // ==================== NAVIGATION & MÉMOIRE ====================
   function revokeActiveUrls() {
     for (const url of activeObjectUrls) {
-      URL.revokeObjectURL(url);
+      try {
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        // Ignore
+      }
     }
     activeObjectUrls = [];
   }
@@ -137,10 +169,18 @@
     });
 
     currentView = viewId;
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {
+      // Ignore
+    }
 
     if (pushHistory) {
-      history.pushState({ view: viewId, detailId: currentDetailId }, '');
+      try {
+        history.pushState({ view: viewId, detailId: currentDetailId }, '');
+      } catch (e) {
+        // Ignore
+      }
     }
 
     if (viewId === 'view-list') {
@@ -162,9 +202,16 @@
   });
 
   // ==================== ÉVÉNEMENTS ====================
+  function onEvent(id, eventName, handler) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener(eventName, handler);
+    }
+  }
+
   function bindEvents() {
-    // Accueil
-    document.getElementById('btn-open-tissutheque').addEventListener('click', () => {
+    // Accueil : clic sur toute la carte TISSUTHÈQUE
+    onEvent('btn-open-tissutheque', 'click', () => {
       showView('view-list');
     });
 
@@ -175,27 +222,23 @@
     });
 
     // Liste
-    document.getElementById('btn-list-home').addEventListener('click', () => {
+    onEvent('btn-list-home', 'click', () => {
       showView('view-home');
     });
 
     document.querySelectorAll('.filter-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
-        activeFilter = chip.dataset.filter;
-        document.querySelectorAll('.filter-chip').forEach((c) => {
-          c.classList.toggle('active', c === chip);
-        });
-        renderFabricList();
+        setActiveFilter(chip.dataset.filter);
       });
     });
 
-    document.getElementById('btn-add-fabric').addEventListener('click', () => {
+    onEvent('btn-add-fabric', 'click', () => {
       openFormView(null);
     });
 
     // Formulaire
-    document.getElementById('btn-form-cancel').addEventListener('click', cancelForm);
-    document.getElementById('btn-form-cancel-bottom').addEventListener('click', cancelForm);
+    onEvent('btn-form-cancel', 'click', cancelForm);
+    onEvent('btn-form-cancel-bottom', 'click', cancelForm);
 
     document.querySelectorAll('.matiere-option').forEach((opt) => {
       opt.addEventListener('click', () => {
@@ -203,40 +246,43 @@
       });
     });
 
-    document.getElementById('input-photo-camera').addEventListener('change', handlePhotosSelected);
-    document.getElementById('input-photo-gallery').addEventListener('change', handlePhotosSelected);
-    document.getElementById('input-video-camera').addEventListener('change', handleVideoSelected);
-    document.getElementById('input-video-gallery').addEventListener('change', handleVideoSelected);
+    onEvent('input-photo-camera', 'change', handlePhotosSelected);
+    onEvent('input-photo-gallery', 'change', handlePhotosSelected);
+    onEvent('input-video-camera', 'change', handleVideoSelected);
+    onEvent('input-video-gallery', 'change', handleVideoSelected);
 
-    document.getElementById('btn-remove-video').addEventListener('click', () => {
+    onEvent('btn-remove-video', 'click', () => {
       formVideo = null;
       renderFormVideo();
     });
 
-    document.getElementById('fabric-form').addEventListener('submit', handleFormSubmit);
+    onEvent('fabric-form', 'submit', handleFormSubmit);
 
     // Détail
-    document.getElementById('btn-detail-back').addEventListener('click', () => {
+    onEvent('btn-detail-back', 'click', () => {
       const video = document.getElementById('detail-video-player');
-      video.pause();
+      if (video) video.pause();
       showView('view-list');
     });
 
-    document.getElementById('btn-detail-edit').addEventListener('click', () => {
+    onEvent('btn-detail-edit', 'click', () => {
       const fabric = allFabrics.find((f) => f.id === currentDetailId);
       if (fabric) openFormView(fabric);
     });
 
-    document.getElementById('btn-detail-delete').addEventListener('click', () => {
-      document.getElementById('confirm-modal').hidden = false;
+    onEvent('btn-detail-delete', 'click', () => {
+      const modal = document.getElementById('confirm-modal');
+      if (modal) modal.hidden = false;
     });
 
-    document.getElementById('btn-modal-cancel').addEventListener('click', () => {
-      document.getElementById('confirm-modal').hidden = true;
+    onEvent('btn-modal-cancel', 'click', () => {
+      const modal = document.getElementById('confirm-modal');
+      if (modal) modal.hidden = true;
     });
 
-    document.getElementById('btn-modal-confirm').addEventListener('click', async () => {
-      document.getElementById('confirm-modal').hidden = true;
+    onEvent('btn-modal-confirm', 'click', async () => {
+      const modal = document.getElementById('confirm-modal');
+      if (modal) modal.hidden = true;
       if (!currentDetailId) return;
       try {
         await dbDeleteFabric(currentDetailId);
@@ -249,6 +295,16 @@
         showToast('Erreur lors de la suppression');
       }
     });
+  }
+
+  function setActiveFilter(filterValue) {
+    activeFilter = filterValue || 'Tout';
+    document.querySelectorAll('.filter-chip').forEach((c) => {
+      c.classList.toggle('active', c.dataset.filter === activeFilter);
+    });
+    if (currentView === 'view-list') {
+      renderFabricList();
+    }
   }
 
   function cancelForm() {
@@ -264,6 +320,8 @@
     revokeActiveUrls();
     const container = document.getElementById('fabric-list');
     const emptyState = document.getElementById('empty-state');
+    if (!container || !emptyState) return;
+
     container.innerHTML = '';
 
     const filtered = activeFilter === 'Tout'
@@ -376,43 +434,53 @@
 
   function compressImageIfPossible(file) {
     return new Promise((resolve) => {
-      const img = new Image();
-      const tempUrl = URL.createObjectURL(file);
+      let tempUrl = '';
+      try {
+        const img = new Image();
+        tempUrl = URL.createObjectURL(file);
 
-      img.onload = () => {
-        URL.revokeObjectURL(tempUrl);
-        const MAX_DIM = 1400;
-        let { width, height } = img;
+        img.onload = () => {
+          URL.revokeObjectURL(tempUrl);
+          try {
+            const MAX_DIM = 1400;
+            let { width, height } = img;
 
-        if (width > MAX_DIM || height > MAX_DIM) {
-          if (width > height) {
-            height = Math.round((height * MAX_DIM) / width);
-            width = MAX_DIM;
-          } else {
-            width = Math.round((width * MAX_DIM) / height);
-            height = MAX_DIM;
+            if (width > MAX_DIM || height > MAX_DIM) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIM) / width);
+                width = MAX_DIM;
+              } else {
+                width = Math.round((width * MAX_DIM) / height);
+                height = MAX_DIM;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob(
+              (blob) => resolve(blob || file),
+              'image/jpeg',
+              0.84
+            );
+          } catch (err) {
+            resolve(file);
           }
-        }
+        };
 
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
+        img.onerror = () => {
+          if (tempUrl) URL.revokeObjectURL(tempUrl);
+          resolve(file);
+        };
 
-        canvas.toBlob(
-          (blob) => resolve(blob || file),
-          'image/jpeg',
-          0.84
-        );
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(tempUrl);
+        img.src = tempUrl;
+      } catch (e) {
+        if (tempUrl) URL.revokeObjectURL(tempUrl);
         resolve(file);
-      };
-
-      img.src = tempUrl;
+      }
     });
   }
 
@@ -519,7 +587,7 @@
     try {
       const existing = id ? allFabrics.find((f) => f.id === id) : null;
       const now = Date.now();
-      const fabricId = id || (crypto.randomUUID ? crypto.randomUUID() : `tissu-${now}`);
+      const fabricId = id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `tissu-${now}`);
 
       const record = {
         id: fabricId,
@@ -537,8 +605,15 @@
 
       await dbSaveFabric(record);
       await refreshFabrics();
-      showToast(id ? 'Fiche mise à jour' : 'Tissu ajouté');
-      openDetailView(fabricId);
+
+      if (id) {
+        showToast('Fiche mise à jour');
+        openDetailView(fabricId);
+      } else {
+        showToast('Tissu enregistré');
+        setActiveFilter('Tout');
+        showView('view-list');
+      }
     } catch (err) {
       console.error(err);
       if (err && err.name === 'QuotaExceededError') {
@@ -584,41 +659,4 @@
       thumbsBox.hidden = true;
       mainPhotoBox.innerHTML = '<span>Aucune photo</span>';
     } else {
-      const photoUrls = photos.map((blob) => createTrackedUrl(blob));
-      const mainImg = document.createElement('img');
-      mainImg.src = photoUrls[0];
-      mainImg.alt = fabric.nom;
-      mainPhotoBox.appendChild(mainImg);
-
-      if (photoUrls.length > 1) {
-        thumbsBox.hidden = false;
-        photoUrls.forEach((url, index) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'detail-thumb-btn' + (index === 0 ? ' active' : '');
-          const img = document.createElement('img');
-          img.src = url;
-          img.alt = `Photo ${index + 1}`;
-          btn.appendChild(img);
-
-          btn.addEventListener('click', () => {
-            mainImg.src = url;
-            thumbsBox.querySelectorAll('.detail-thumb-btn').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-          });
-
-          thumbsBox.appendChild(btn);
-        });
-      } else {
-        thumbsBox.hidden = true;
-      }
-    }
-
-    // Vidéo de drapé
-    const videoCard = document.getElementById('detail-video-card');
-    const videoPlayer = document.getElementById('detail-video-player');
-    if (fabric.videoDrape) {
-      videoCard.hidden = false;
-      videoPlayer.src = createTrackedUrl(fabric.videoDrape);
-    } else {
-      videoCard.hidden =
+      const photoUrls = photos.map((
